@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Клиника «Здоровье+»</title>
+<link rel="stylesheet" href="дизайн сайта клиники .css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a8e5c'/%3E%3Crect x='26' y='12' width='12' height='40' rx='3' fill='%23ffffff'/%3E%3Crect x='12' y='26' width='40' height='12' rx='3' fill='%23ffffff'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div id="auth-screen" class="screen">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="auth-container">
+    <div class="clock-widget" id="auth-clock"></div>
+    <h1 class="logo">🎄 Здоровье+</h1>
+    <p class="auth-subtitle">Добро пожаловать в личный кабинет</p>
+    <div class="auth-tabs">
+      <button class="tab-btn active" data-view="login">Вход</button>
+      <button class="tab-btn" data-view="register">Регистрация</button>
+    </div>
+    <form id="login-form" class="auth-form">
+      <label>Логин</label>
+      <input type="text" id="login-input" placeholder="ivanov" required>
+      <label>Пароль</label>
+      <input type="password" id="login-pass" placeholder="••••••••" required>
+      <p class="form-error" id="login-error"></p>
+      <button type="submit" class="btn btn-primary">Войти</button>
+      <p class="auth-switch">Нет аккаунта? <a href="#" onclick="toggleAuthView('register')">Зарегистрироваться</a></p>
+    </form>
+    <form id="register-form" class="auth-form hidden">
+      <label>ФИО</label>
+      <input type="text" id="reg-fullname" placeholder="Иванов Иван Иванович" required>
+      <label>Логин</label>
+      <input type="text" id="reg-login" placeholder="ivanov" required>
+      <label>Пароль</label>
+      <input type="password" id="reg-pass" placeholder="Минимум 6 символов" required>
+      <label>Роль</label>
+      <select id="reg-role">
+        <option value="user">Пациент</option>
+        <option value="staff">Сотрудник (администратор)</option>
+        <option value="doctor">Врач</option>
+        <option value="lab">Сотрудник лаборатории</option>
+        <option value="nurse">Медсестра стационара</option>
+      </select>
+      <p class="section-sub" id="reg-hint">Сотрудники регистрируются и ждут одобрения разработчика.</p>
+      <div id="reg-doctor-wrap" class="hidden">
+        <label>За каким врачом вы закреплены</label>
+        <select id="reg-doctor-id"></select>
+      </div>
+      <div id="reg-ward-wrap" class="hidden">
+        <label>Ваше отделение</label>
+        <select id="reg-ward-id"></select>
+      </div>
+      <p class="form-error" id="reg-error"></p>
+      <button type="submit" class="btn btn-primary">Создать аккаунт</button>
+      <p class="auth-switch">Есть аккаунт? <a href="#" onclick="toggleAuthView('login')">Войти</a></p>
+    </form>
+  </div>
+</div>
+
+<div id="app-screen" class="hidden">
+<header class="header">
+  <div class="logo small">🎄 Здоровье+</div>
+  <div class="clock-widget" id="app-clock"></div>
+  <nav class="nav">
+    <button class="nav-btn" id="nav-catalog" data-view="catalog">Каталог врачей</button>
+    <button class="nav-btn" id="nav-account" data-view="account">Мой профиль</button>
+    <button class="nav-btn hidden" id="nav-reports" data-view="reports">Отчёты</button>
+    <button class="nav-btn" data-view="support">Поддержка</button>
+    <button class="nav-btn hidden" id="nav-hospital" data-view="hospital">Стационар</button>
+    <button class="nav-btn hidden" id="nav-admin" data-view="admin">Рабочее место</button>
+    <button class="nav-btn hidden" id="nav-doctor" data-view="doctor">Рабочее место</button>
+    <button class="nav-btn hidden" id="nav-ward" data-view="ward">Моё отделение</button>
+    <button class="nav-btn hidden" id="nav-support-admin" data-view="support-admin">Обращения</button>
+    <button class="nav-btn hidden" id="nav-lab" data-view="lab">Лаборатория</button>
+    <button class="nav-btn hidden" id="nav-dev" data-view="dev">Панель разработчика</button>
+  </nav>
+  <div class="user-menu">
+    <div class="avatar-wrapper" onclick="openProfileModal()">
+      <div class="avatar-icon" id="header-avatar">👤</div>
+      <span id="header-name" class="user-name">Пользователь</span>
+    </div>
+    <button class="btn btn-outline" id="logout-btn">Выйти</button>
+  </div>
+</header>
+
+<div id="welcome-screen" class="welcome-screen hidden">
+  <div class="welcome-content">
+    <div class="welcome-icon" id="welcome-icon">👋</div>
+    <h1 class="welcome-title" id="welcome-title"></h1>
+    <p class="welcome-sub" id="welcome-sub"></p>
+  </div>
+</div>
+
+<main id="view-catalog" class="view hidden">
+  <h2>Наши врачи</h2>
+  <p class="section-sub">Выберите врача, посмотрите отзывы и запишитесь на свободный талон.</p>
+  <div class="spec-filter" id="spec-filter"></div>
+  <div class="cards" id="doctors-grid"></div>
+</main>
+
+<main id="view-account" class="view hidden">
+  <h2 id="acc-hello">Личный кабинет</h2>
+  <p class="section-sub">Всё о вас и ваших близких в одном месте.</p>
+  <div class="dash-grid">
+    <div class="dash-card card-anim">
+      <h3>🪪 Карточка пациента</h3>
+      <div class="med-patient">
+        <div class="avatar-large" id="pa-avatar">👤</div>
+        <div>
+          <h3 id="pa-name"></h3>
+          <p class="docm-meta" id="pa-info"></p>
+          <p class="docm-meta" id="pa-clinic"></p>
+        </div>
+      </div>
+      <div class="appt-actions">
+        <button class="btn btn-primary btn-small" onclick="openMyMedCard()">Моя медкарта</button>
+        <button class="btn btn-outline btn-small" onclick="openProfileEdit()">Редактировать</button>
+      </div>
+    </div>
+    <div class="dash-card card-anim">
+      <h3>📁 Картотека семьи</h3>
+      <ul class="appointments" id="rel-list"></ul>
+      <div class="med-dx-form">
+        <input type="text" id="rel-name" placeholder="ФИО родственника">
+        <input type="date" id="rel-dob" title="Дата рождения">
+        <select id="rel-relation">
+          <option>Супруг(а)</option><option>Ребёнок</option><option>Родитель</option><option>Другое</option>
+        </select>
+        <button class="btn btn-primary btn-small" onclick="addRelative()">Добавить родственника</button>
+      </div>
+    </div>
+    <div class="dash-card card-anim"><h3>📅 Мои записи</h3><ul class="appointments" id="appointments-list"></ul></div>
+    <div class="dash-card card-anim"><h3>📰 Новости клиники</h3><div id="pat-news"></div></div>
+    <div class="dash-card card-anim"><h3>🧪 Мои анализы</h3><div id="pat-labresults"></div></div>
+  </div>
+</main>
+
+<main id="view-doctor" class="view hidden">
+  <h2>Рабочее место врача</h2>
+  <p class="section-sub" id="doctor-header"></p>
+  <div class="dash-grid">
+    <div class="dash-card stat-grad1 card-anim"><h3>Мои пациенты</h3><p id="dstat-clients">0</p><span class="stat-note">уникальных за всё время</span></div>
+    <div class="dash-card stat-grad2 card-anim"><h3>Завершено приёмов</h3><p id="dstat-completed">0</p><span class="stat-note">с оценкой и без</span></div>
+    <div class="dash-card stat-grad3 card-anim"><h3>Баланс зарплаты</h3><p id="dstat-salary">0 ₽</p><span class="stat-note">1500 ₽ за приём · остаток к выплате</span></div>
+    <div class="dash-card stat-grad4 card-anim"><h3>Рейтинг</h3><p id="dstat-rating">—</p><span class="stat-note" id="dstat-revcount">отзывов: 0</span></div>
+  </div>
+  <div class="account-box" style="margin-top:20px;">
+    <div class="appt-actions" style="margin-bottom:14px;">
+      <button class="btn btn-outline btn-small" onclick="showView('reports')">Мои отчёты</button>
+      <button class="btn btn-outline btn-small" onclick="downloadDocReport()">Скачать отчёт (.doc)</button>
+      <button class="btn btn-outline btn-small" onclick="downloadXlsReport()">Таблица приёмов (.xls)</button>
+    </div>
+    <h3 style="margin-bottom:12px;">Записанные пациенты</h3>
+    <ul class="appointments" id="doctor-appts"></ul>
+  </div>
+  <div class="account-box admin-section" style="margin-top:20px;">
+    <h3>💬 Чаты стационара</h3>
+    <div id="doctor-wchats"></div>
+  </div>
+  <div class="account-box admin-section">
+    <h3>📋 План лечения госпитализированных</h3>
+    <div id="doctor-plans"></div>
+  </div>
+</main>
+
+<main id="view-reports" class="view hidden">
+  <h2>Отчёты о работе</h2>
+  <p class="section-sub">Отчёты видны вам, администратору и разработчику.</p>
+  <div class="account-box admin-section">
+    <h3>Новый отчёт</h3>
+    <div class="med-dx-form">
+      <input type="text" id="rep-period" placeholder="Период (например: Декабрь 2026)">
+      <textarea id="rep-text" rows="4" placeholder="Итоги работы: число приёмов, заметки, предложения…"></textarea>
+      <button class="btn btn-primary btn-small" onclick="saveReport()">Сохранить отчёт</button>
+    </div>
+  </div>
+  <div class="account-box"><h3 style="margin-bottom:12px;">Мои отчёты</h3><div id="rep-list"></div></div>
+</main>
+
+<main id="view-admin" class="view hidden">
+  <h2>Рабочее место администратора</h2>
+  <div class="dash-grid">
+    <div class="dash-card stat-grad1 card-anim"><h3>Пациентов</h3><p id="astat-patients">0</p><span class="stat-note">зарегистрировано</span></div>
+    <div class="dash-card stat-grad2 card-anim"><h3>Приёмов всего</h3><p id="astat-appointments">0</p><span class="stat-note">за всё время</span></div>
+    <div class="dash-card stat-grad3 card-anim"><h3>Прикреплено к клинике</h3><p id="astat-attached">0</p><span class="stat-note">активных пациентов</span></div>
+    <div class="dash-card stat-grad4 card-anim"><h3>Доход клиники</h3><p id="astat-revenue">0 ₽</p><span class="stat-note">1500 ₽ × завершённые приёмы</span></div>
+  </div>
+  <div class="account-box admin-section" style="margin-top:20px;">
+    <h3>Управление талонами</h3>
+    <div class="admin-controls">
+      <select id="admin-doctor"></select>
+      <input type="date" id="admin-date">
+      <button class="btn btn-primary" onclick="renderAdminSlots()">Показать</button>
+    </div>
+    <ul class="slot-admin-list" id="admin-slots"></ul>
+    <div class="admin-controls">
+      <input type="time" id="new-slot-time" step="3600">
+      <button class="btn btn-primary" onclick="addSlot()">Добавить талон</button>
+    </div>
+  </div>
+  <div class="account-box admin-section"><h3>Все записи пациентов</h3><div id="admin-appointments"></div></div>
+  <div class="account-box admin-section">
+    <h3>Новости клиники</h3>
+    <div class="med-dx-form">
+      <input type="text" id="news-title" placeholder="Заголовок новости">
+      <textarea id="news-text" rows="3" placeholder="Текст новости…"></textarea>
+      <button class="btn btn-primary btn-small" onclick="addNews()">Опубликовать</button>
+    </div>
+    <div id="admin-news-list" style="margin-top:12px;"></div>
+  </div>
+  <div class="account-box admin-section">
+    <h3>Прикрепление пациентов к клинике</h3>
+    <div class="admin-controls">
+      <select id="attach-patient"></select>
+      <input type="text" id="attach-clinic" value="Клиника «Здоровье+»">
+      <button class="btn btn-primary" onclick="attachPatient(true)">Прикрепить</button>
+      <button class="btn btn-outline" onclick="attachPatient(false)">Открепить</button>
+    </div>
+    <div id="attach-list"></div>
+  </div>
+  <div class="account-box admin-section"><h3>Отчёты врачей</h3><div id="admin-reports"></div></div>
+  <div class="account-box admin-section"><h3>Зарплаты врачей (1500 ₽ за пациента)</h3><div id="admin-salaries"></div></div>
+</main>
+
+<main id="view-lab" class="view hidden">
+  <h2>Лаборатория</h2>
+  <p class="section-sub" id="lab-header"></p>
+  <div class="dash-grid">
+    <div class="dash-card stat-grad1 card-anim"><h3>Ожидают результата</h3><p id="lstat-pending">0</p><span class="stat-note">направлений от врачей</span></div>
+    <div class="dash-card stat-grad2 card-anim"><h3>Готово отчётов</h3><p id="lstat-done">0</p><span class="stat-note">отправлено пациентам</span></div>
+    <div class="dash-card stat-grad3 card-anim"><h3>Направлений сегодня</h3><p id="lstat-today">0</p><span class="stat-note">поступило за сегодня</span></div>
+  </div>
+  <div class="account-box admin-section" style="margin-top:20px;"><h3>Направленные пациенты</h3><ul class="appointments" id="lab-pending"></ul></div>
+  <div class="account-box"><h3 style="margin-bottom:12px;">Заполненные отчёты</h3><div id="lab-done"></div></div>
+</main>
+
+<main id="view-ward" class="view hidden">
+  <h2 id="ward-title">Отделение</h2>
+  <p class="section-sub" id="ward-sub"></p>
+  <div class="dash-grid">
+    <div class="dash-card stat-grad1 card-anim"><h3>Лежит пациентов</h3><p id="wstat-count">0</p><span class="stat-note">в вашем отделении</span></div>
+    <div class="dash-card stat-grad2 card-anim"><h3>Записей в дневниках</h3><p id="wstat-notes">0</p><span class="stat-note">всего за время госпитализаций</span></div>
+    <div class="dash-card stat-grad3 card-anim"><h3>Детей в отделении</h3><p id="wstat-kids">0</p><span class="stat-note">данные видят только родители</span></div>
+  </div>
+  <div class="account-box admin-section" style="margin-top:20px;"><h3>Пациенты отделения</h3><div id="ward-patients"></div></div>
+</main>
+
+<main id="view-hospital" class="view hidden">
+  <h2>🏥 Стационар клиники</h2>
+  <p class="section-sub">Отделения клиники. Положить сюда пациента может только лечащий врач.</p>
+  <div class="cards" id="hosp-depts"></div>
+  <div id="hosp-mine-zone"></div>
+  <div id="hosp-kids-zone"></div>
+</main>
+
+<main id="view-dev" class="view hidden">
+  <h2>🛠️ Панель разработчика</h2>
+  <p class="section-sub">Полный контроль: пользователи, одобрения, кошелёк, журнал всех действий.</p>
+  <div class="dash-grid">
+    <div class="dash-card stat-grad5 card-anim"><h3>Пользователей</h3><p id="dvstat-users">0</p><span class="stat-note">всего аккаунтов</span></div>
+    <div class="dash-card stat-grad2 card-anim"><h3>Сотрудников</h3><p id="dvstat-staff">0</p><span class="stat-note">врачи, админы, лаборатория, медсёстры</span></div>
+    <div class="dash-card stat-grad3 card-anim"><h3>Заявок</h3><p id="dvstat-pending">0</p><span class="stat-note">ожидают одобрения</span></div>
+    <div class="dash-card stat-grad4 card-anim"><h3>Событий в журнале</h3><p id="dvstat-actions">0</p><span class="stat-note">все действия на сайте</span></div>
+    <div class="dash-card stat-grad1 card-anim"><h3>Лежит в стационаре</h3><p id="dvstat-hosp">0</p><span class="stat-note">активные госпитализации</span></div>
+    <div class="dash-card stat-grad2 card-anim"><h3>Анализов готово</h3><p id="dvstat-labres">0</p><span class="stat-note">отчётов лаборатории</span></div>
+  </div>
+  <div class="account-box admin-section" style="margin-top:20px;"><h3>⏳ Заявки на регистрацию сотрудников</h3><div id="dev-pending"></div></div>
+  <div class="account-box admin-section">
+    <h3>👥 Управление аккаунтами</h3>
+    <div class="med-dx-form">
+      <input type="text" id="dv-name" placeholder="ФИО сотрудника">
+      <input type="text" id="dv-login" placeholder="Логин">
+      <input type="text" id="dv-pass" placeholder="Пароль (минимум 6 символов)">
+      <div class="admin-controls">
+        <select id="dv-role">
+          <option value="staff">Администратор</option>
+          <option value="doctor">Врач</option>
+          <option value="lab">Сотрудник лаборатории</option>
+          <option value="nurse">Медсестра стационара</option>
+          <option value="user">Пациент</option>
+        </select>
+        <select id="dv-doctor-id" class="hidden"></select>
+        <select id="dv-ward-id" class="hidden"></select>
+      </div>
+      <div class="appt-actions">
+        <button class="btn btn-primary btn-small" onclick="devCreateAccount()">Создать аккаунт</button>
+        <span class="form-ok" id="dv-created"></span>
+      </div>
+    </div>
+    <div id="dev-accounts" style="margin-top:14px;"></div>
+  </div>
+  <div class="account-box admin-section"><h3>💰 Зарплатный кошелёк</h3><div id="dev-wallet"></div></div>
+  <div class="account-box admin-section"><h3>📄 Отчёты врачей</h3><div id="dev-reports"></div></div>
+  <div class="account-box admin-section"><h3>🏥 Стационар: все отделения</h3><div id="dev-hosp"></div></div>
+  <div class="account-box admin-section"><h3>🧪 Направления и анализы</h3><div id="dev-lab"></div></div>
+  <div class="account-box admin-section"><h3>💬 Обращения клиентов</h3><div id="dev-tickets"></div></div>
+  <div class="account-box admin-section"><h3>📜 Журнал всех действий</h3><div id="dev-log"></div></div>
+</main>
+
+<main id="view-support" class="view hidden">
+  <h2>Служба поддержки</h2>
+  <p class="section-sub">Сначала отвечает ИИ-помощник. Администратор клиники подключится и дополнит ответ.</p>
+  <div class="chat-box">
+    <div class="chat-messages" id="chat-messages"></div>
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" placeholder="Напишите ваш вопрос…">
+      <button type="submit" class="btn btn-primary">Отправить</button>
+    </form>
+  </div>
+  <button class="btn btn-outline btn-small" style="margin-top:10px;" onclick="startNewTicket()">Новое обращение</button>
+</main>
+
+<main id="view-support-admin" class="view hidden">
+  <h2>Обращения клиентов</h2>
+  <p class="section-sub">Выберите обращение слева и ответьте клиенту. Открытые обращения подсвечены.</p>
+  <div class="tickets-layout">
+    <div class="tickets-list" id="admin-tickets"></div>
+    <div class="chat-box ticket-chat hidden" id="admin-chat-box">
+      <div class="chat-header" id="admin-chat-header"></div>
+      <div class="chat-messages" id="admin-chat-messages"></div>
+      <form class="chat-form" id="admin-chat-form">
+        <input type="text" id="admin-chat-input" placeholder="Ваш ответ клиенту…">
+        <button type="submit" class="btn btn-primary">Ответить</button>
+      </form>
+    </div>
+    <div class="account-box ticket-chat hidden" id="admin-chat-empty">
+      <p class="section-sub" style="margin:0;">Выберите обращение из списка, чтобы ответить клиенту.</p>
+    </div>
+  </div>
+</main>
+
+<main id="view-profile" class="view hidden">
+  <h2>Мой профиль</h2>
+  <form id="profile-form" class="auth-form account-box">
+    <label>Аватарка (эмодзи)</label>
+    <input type="text" id="profile-avatar" value="👤" maxlength="2">
+    <label>ФИО</label>
+    <input type="text" id="profile-name" disabled>
+    <label>Дата рождения</label>
+    <input type="date" id="profile-dob">
+    <label>Место работы или учёбы</label>
+    <input type="text" id="profile-work" placeholder="МГУ, ООО Ромашка">
+    <p class="form-error" id="profile-error"></p>
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+  </form>
+</main>
+
+<div class="modal-overlay hidden" id="doc-modal">
+  <div class="modal doc-modal">
+    <button class="modal-close" onclick="closeModal('doc-modal')">×</button>
+    <div class="doc-modal-head">
+      <div class="doc-photo" id="docm-photo">🩺</div>
+      <div>
+        <h3 id="docm-name">ФИО</h3>
+        <p class="docm-post" id="docm-post"></p>
+        <p class="docm-meta" id="docm-meta"></p>
+        <div class="stars" id="docm-stars"></div>
+      </div>
+    </div>
+    <p class="docm-about" id="docm-about"></p>
+    <h4>Отзывы <span class="muted" id="docm-count"></span></h4>
+    <div class="reviews-list" id="docm-reviews"></div>
+    <form id="review-form" class="review-form">
+      <h4>Оставить отзыв</h4>
+      <label>Оценка</label>
+      <select id="review-rating">
+        <option value="5">★★★★★ — отлично</option>
+        <option value="4">★★★★☆ — хорошо</option>
+        <option value="3">★★★☆☆ — нормально</option>
+        <option value="2">★★☆☆☆ — плохо</option>
+        <option value="1">★☆☆☆☆ — очень плохо</option>
+      </select>
+      <label>Ваш отзыв</label>
+      <textarea id="review-text" rows="3" placeholder="Расскажите о приёме…" required></textarea>
+      <p class="form-error" id="review-error"></p>
+      <button type="submit" class="btn btn-primary btn-small">Отправить отзыв</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="book-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('book-modal')">×</button>
+    <h3 id="book-title">Запись</h3>
+    <p class="section-sub" id="book-room"></p>
+    <label>Для кого</label>
+    <select id="book-for"></select>
+    <label>Дата</label>
+    <input type="date" id="book-date">
+    <p class="section-sub">Свободные талоны:</p>
+    <div class="slot-chips" id="book-slots"></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="res-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('res-modal')">×</button>
+    <h3>Перенос записи</h3>
+    <p class="section-sub" id="res-info"></p>
+    <label>Новая дата</label>
+    <input type="date" id="res-date">
+    <label>Новое время</label>
+    <select id="res-time"></select>
+    <button class="btn btn-primary" onclick="saveReschedule()">Перенести</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="profile-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('profile-modal')">×</button>
+    <h3>Профиль пользователя</h3>
+    <div class="profile-preview">
+      <div class="avatar-large" id="preview-avatar">👤</div>
+      <h2 id="preview-name">Имя</h2>
+      <p><strong>Дата рождения:</strong> <span id="preview-dob">-</span></p>
+      <p><strong>Место работы/учёбы:</strong> <span id="preview-work">-</span></p>
+      <p><strong>Прикрепление:</strong> <span id="preview-clinic">-</span></p>
+    </div>
+    <button class="btn btn-primary" onclick="openProfileEdit()">Редактировать профиль</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="med-modal">
+  <div class="modal doc-modal">
+    <button class="modal-close" onclick="closeModal('med-modal')">×</button>
+    <h3>Медкарта пациента</h3>
+    <div class="med-patient">
+      <div class="avatar-large" id="med-avatar">👤</div>
+      <div>
+        <h3 id="med-name"></h3>
+        <p class="docm-meta" id="med-info"></p>
+      </div>
+    </div>
+    <h4>Анамнез</h4>
+    <textarea id="med-anamnesis" rows="4" placeholder="Жалобы, история заболевания, перенесённые болезни, аллергии…"></textarea>
+    <div id="med-edit-tools" style="margin-top:8px;">
+      <button class="btn btn-primary btn-small" onclick="saveAnamnesis()">Сохранить анамнез</button>
+      <span class="form-ok" id="med-saved"></span>
+    </div>
+    <h4>Диагнозы</h4>
+    <div id="med-diagnoses"></div>
+    <div class="med-dx-form" id="med-dx-form">
+      <input type="text" id="dx-title" placeholder="Диагноз (например: ОРВИ, J06.9)">
+      <textarea id="dx-desc" rows="2" placeholder="Назначения и примечания"></textarea>
+      <button class="btn btn-primary btn-small" onclick="addDiagnosis()">Добавить диагноз</button>
+    </div>
+    <div id="med-tpl-block">
+      <h4>Шаблоны заключений</h4>
+      <div class="med-dx-form">
+        <select id="tpl-select" onchange="showTpl()"></select>
+        <textarea id="tpl-text" rows="5" placeholder="Выберите шаблон — текст появится здесь, его можно править"></textarea>
+        <div class="appt-actions">
+          <button class="btn btn-outline btn-small" onclick="insertTplAnamnesis()">Вставить в анамнез</button>
+          <button class="btn btn-outline btn-small" onclick="addTplAsDx()">Добавить как диагноз</button>
+          <button class="btn btn-outline btn-small" onclick="downloadTplDoc()">Скачать .doc</button>
+        </div>
+      </div>
+    </div>
+    <div id="ref-block" class="hidden">
+      <h4>Направить на анализы</h4>
+      <div class="med-dx-form">
+        <select id="ref-who"></select>
+        <select id="ref-test">
+          <option>Общий анализ крови</option>
+          <option>Общий анализ мочи</option>
+          <option>Биохимия крови</option>
+          <option>Глюкоза крови</option>
+          <option>Гормоны щитовидной железы</option>
+          <option>Витамин D</option>
+        </select>
+        <div class="appt-actions">
+          <button class="btn btn-outline btn-small" onclick="makeReferral()">Создать направление</button>
+          <span class="form-ok" id="ref-ok"></span>
+        </div>
+      </div>
+    </div>
+    <div id="admit-block" class="hidden">
+      <h4>🏥 Госпитализация в отделение</h4>
+      <div class="med-dx-form">
+        <select id="admit-who"></select>
+        <select id="admit-ward"></select>
+        <input type="date" id="admit-discharge" title="Примерная дата выписки">
+        <div class="appt-actions">
+          <button class="btn btn-primary btn-small" onclick="admitPatient()">Положить в отделение</button>
+          <span class="form-ok" id="admit-ok"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="lab-modal">
+  <div class="modal doc-modal lab-pop">
+    <button class="modal-close" onclick="closeModal('lab-modal')">×</button>
+    <h3>🧪 Отчёт о результатах</h3>
+    <p class="section-sub" id="labm-info"></p>
+    <label>Вид анализа</label>
+    <select id="labm-test">
+      <option>Общий анализ крови</option>
+      <option>Общий анализ мочи</option>
+      <option>Биохимия крови</option>
+      <option>Глюкоза крови</option>
+      <option>Гормоны щитовидной железы</option>
+      <option>Витамин D</option>
+    </select>
+    <label>Результаты</label>
+    <textarea id="labm-result" rows="4" placeholder="Показатели: гемоглобин 140 г/л, лейкоциты 6,2…"></textarea>
+    <label>Рекомендации пациенту</label>
+    <textarea id="labm-rec" rows="3" placeholder="Что делать дальше…"></textarea>
+    <p class="form-error" id="labm-error"></p>
+    <button class="btn btn-primary" onclick="saveLabResult()">Сохранить и отправить пациенту</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="hosp-modal">
+  <div class="modal doc-modal">
+    <button class="modal-close" onclick="closeModal('hosp-modal')">×</button>
+    <h3>📔 Дневник пациента</h3>
+    <p class="section-sub" id="hospm-info"></p>
+    <label>Что лечим</label>
+    <textarea id="hospm-treatment" rows="3" placeholder="Диагноз, назначенная терапия…"></textarea>
+    <label>Анализы (какие сданы)</label>
+    <textarea id="hospm-analyses" rows="3" placeholder="Какие анализы сданы, когда…"></textarea>
+    <label>Результаты и состояние</label>
+    <textarea id="hospm-result" rows="3" placeholder="Результаты, динамика состояния…"></textarea>
+    <p class="form-error" id="hospm-error"></p>
+    <button class="btn btn-primary" onclick="saveHospNote()">Сохранить запись</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="wchat-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('wchat-modal')">×</button>
+    <h3>💬 Чат с врачами отделения</h3>
+    <p class="section-sub" id="wchat-info"></p>
+    <div class="chat-messages" id="wchat-messages" style="max-height:280px;overflow-y:auto;"></div>
+    <form class="chat-form" id="wchat-form">
+      <input type="text" id="wchat-input" placeholder="Ваше сообщение врачу…">
+      <button type="submit" class="btn btn-primary">Отправить</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="rate-modal">
+  <div class="modal">
+    <h3>Приём завершён</h3>
+    <p class="section-sub">Вы были у врача: <b id="rate-doctor-name"></b>.<br>Пожалуйста, оцените приём — это займёт минуту.</p>
+    <form id="rate-form">
+      <label>Оценка</label>
+      <select id="rate-rating">
+        <option value="5">★★★★★ — отлично</option>
+        <option value="4">★★★★☆ — хорошо</option>
+        <option value="3">★★★☆☆ — нормально</option>
+        <option value="2">★★☆☆☆ — плохо</option>
+        <option value="1">★☆☆☆☆ — очень плохо</option>
+      </select>
+      <label>Комментарий</label>
+      <textarea id="rate-text" rows="3" placeholder="Расскажите, как прошёл приём…" required></textarea>
+      <p class="form-error" id="rate-error"></p>
+      <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+    </form>
+  </div>
+</div>
+</div>
+
+<script src="клиника .js"></script>
+</body>
+</html>
